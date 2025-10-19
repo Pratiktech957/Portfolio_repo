@@ -1,0 +1,2527 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pratik Mohanty | AI/ML Developer</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* Updated styles with new enhancements */
+        :root {
+            --primary-bg: #0a0a0a;
+            --secondary-bg: rgba(255, 255, 255, 0.05);
+            --text-primary: #ffffff;
+            --text-secondary: rgba(255, 255, 255, 0.8);
+            --accent-color: #4ecdc4;
+            --gradient: linear-gradient(45deg, #ff6b6b, #4ecdc4, #45b7d1, #96ceb4);
+            --glass-bg: rgba(255, 255, 255, 0.1);
+            --glass-border: rgba(255, 255, 255, 0.2);
+            --uiux-color: #ff6b6b;
+            --aiml-color: #4ecdc4;
+            --chatbot-color: #45b7d1;
+        }
+
+        [data-theme="light"] {
+            --primary-bg: #ffffff;
+            --secondary-bg: rgba(0, 0, 0, 0.05);
+            --text-primary: #000000;
+            --text-secondary: rgba(0, 0, 0, 0.7);
+            --accent-color: #2196f3;
+            --gradient: linear-gradient(45deg, #2196f3, #00bcd4, #009688, #4caf50);
+            --glass-bg: rgba(0, 0, 0, 0.1);
+            --glass-border: rgba(0, 0, 0, 0.1);
+            --uiux-color: #ff6b6b;
+            --aiml-color: #2196f3;
+            --chatbot-color: #00bcd4;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'SF Pro Display', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--primary-bg);
+            color: var(--text-primary);
+            overflow-x: hidden;
+            cursor: none;
+            transition: all 0.3s ease;
+        }
+
+        /* Loading Screen - Enhanced */
+        .loading-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--primary-bg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 10000;
+            flex-direction: column;
+        }
+
+        .loading-text {
+            font-size: 3rem;
+            font-weight: 100;
+            margin-bottom: 2rem;
+            opacity: 0;
+            text-transform: uppercase;
+            letter-spacing: 4px;
+        }
+
+        .countdown {
+            font-size: 8rem;
+            font-weight: 900;
+            background: var(--gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            opacity: 0;
+            transform: scale(0.5);
+            position: relative;
+        }
+
+        .countdown::after {
+            content: '';
+            position: absolute;
+            bottom: -20px;
+            left: 50%;
+            transform: translateX(-50%);
+            height: 5px;
+            width: 200px;
+            background: var(--gradient);
+            border-radius: 10px;
+        }
+
+        .welcome-text {
+            font-size: 4rem;
+            font-weight: 300;
+            text-align: center;
+            opacity: 0;
+            transform: translateY(50px);
+            background: var(--gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            position: relative;
+            overflow: hidden;
+            margin: 2rem 0;
+        }
+
+        /* New Pre-Entry Animation */
+        .welcome-text::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--primary-bg);
+            animation: typewriter 3s steps(25) forwards;
+        }
+
+        @keyframes typewriter {
+            to {
+                left: 100%;
+            }
+        }
+
+        /* World Selection Buttons */
+        .world-selection {
+            display: flex;
+            gap: 2rem;
+            margin-top: 3rem;
+            opacity: 0;
+            transform: translateY(30px);
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .world-button {
+            padding: 1.2rem 2.5rem;
+            border: none;
+            border-radius: 50px;
+            color: white;
+            font-size: 1.2rem;
+            font-weight: 600;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.5);
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            min-width: 220px;
+            text-align: center;
+        }
+
+        .world-button:hover {
+            transform: translateY(-5px) scale(1.05);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.8);
+        }
+
+        .world-button.uiux {
+            background: var(--uiux-color);
+        }
+
+        .world-button.aiml {
+            background: var(--aiml-color);
+        }
+
+        .world-button.chatbot {
+            background: var(--chatbot-color);
+        }
+
+        .world-button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            transition: left 0.7s;
+        }
+
+        .world-button:hover::before {
+            left: 100%;
+        }
+
+        @keyframes pulse {
+            0% {
+                box-shadow: 0 0 15px rgba(78, 205, 196, 0.5);
+            }
+
+            50% {
+                box-shadow: 0 0 30px rgba(78, 205, 196, 0.8);
+            }
+
+            100% {
+                box-shadow: 0 0 15px rgba(78, 205, 196, 0.5);
+            }
+        }
+
+        /* Theme Toggle */
+        .theme-toggle {
+            position: fixed;
+            top: 2rem;
+            right: 2rem;
+            z-index: 1001;
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 50px;
+            padding: 0.5rem 1rem;
+            backdrop-filter: blur(20px);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .theme-toggle:hover {
+            transform: scale(1.05);
+        }
+
+        /* Back to Intro Button */
+        .back-to-intro {
+            position: fixed;
+            top: 2rem;
+            left: 2rem;
+            z-index: 1001;
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 50px;
+            padding: 0.5rem 1.5rem;
+            backdrop-filter: blur(20px);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: none;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .back-to-intro i {
+            transition: transform 0.3s ease;
+        }
+
+        .back-to-intro:hover {
+            background: var(--accent-color);
+        }
+
+        .back-to-intro:hover i {
+            transform: translateX(-5px);
+        }
+
+        /* Custom Cursor */
+        .cursor {
+            position: fixed;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.8);
+            pointer-events: none;
+            z-index: 9999;
+            transition: transform 0.2s ease;
+            backdrop-filter: blur(10px);
+        }
+
+        [data-theme="light"] .cursor {
+            background: rgba(0, 0, 0, 0.8);
+        }
+
+        .cursor.expand {
+            transform: scale(3);
+            background: var(--glass-bg);
+        }
+
+        /* Three.js Canvas */
+        #three-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+        }
+
+        /* Hero Section */
+        .hero {
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero-content {
+            z-index: 2;
+            opacity: 0;
+            transform: translateY(50px);
+        }
+
+        .hero h1 {
+            font-size: clamp(3rem, 8vw, 8rem);
+            font-weight: 100;
+            letter-spacing: -0.02em;
+            margin-bottom: 1rem;
+            background: var(--gradient);
+            background-size: 400% 400%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: gradientShift 8s ease infinite;
+        }
+
+        @keyframes gradientShift {
+
+            0%,
+            100% {
+                background-position: 0% 50%;
+            }
+
+            50% {
+                background-position: 100% 50%;
+            }
+        }
+
+        .hero p {
+            font-size: 1.5rem;
+            opacity: 0.8;
+            margin-bottom: 2rem;
+            filter: blur(20px);
+        }
+
+        .cta-button {
+            padding: 1rem 2rem;
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 50px;
+            color: var(--text-primary);
+            text-decoration: none;
+            font-weight: 500;
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .cta-button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.5s;
+        }
+
+        .cta-button:hover::before {
+            left: 100%;
+        }
+
+        .cta-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px rgba(255, 255, 255, 0.1);
+        }
+
+        /* Navigation */
+        nav {
+            position: fixed;
+            top: 2rem;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 1000;
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            border-radius: 50px;
+            padding: 1rem 2rem;
+            opacity: 0;
+            transform: translateX(-50%) translateY(-20px);
+            border: 1px solid var(--glass-border);
+        }
+
+        nav ul {
+            list-style: none;
+            display: flex;
+            gap: 2rem;
+        }
+
+        nav a {
+            color: var(--text-primary);
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        nav a::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: var(--accent-color);
+            transition: width 0.3s ease;
+        }
+
+        nav a:hover::after {
+            width: 100%;
+        }
+
+        /* Sections */
+        .section {
+            min-height: 100vh;
+            padding: 5rem 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .container {
+            max-width: 1200px;
+            width: 100%;
+            margin: 0 auto;
+        }
+
+        .section-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 5rem;
+            align-items: center;
+            opacity: 0;
+            transform: translateX(-100px);
+        }
+
+        .section-content.reverse {
+            transform: translateX(100px);
+        }
+
+        .section-content.reveal {
+            opacity: 1;
+            transform: translateX(0);
+        }
+
+        .section h2 {
+            font-size: 3rem;
+            font-weight: 100;
+            margin-bottom: 2rem;
+            background: var(--gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .section p {
+            font-size: 1.2rem;
+            line-height: 1.8;
+            color: var(--text-secondary);
+        }
+
+        /* Cards */
+        .card {
+            background: var(--secondary-bg);
+            border-radius: 20px;
+            padding: 2rem;
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            transition: all 0.3s ease;
+            transform: translateY(20px);
+            opacity: 0;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.1) 0%, transparent 70%);
+            opacity: 0;
+            transition: all 0.5s ease;
+            transform: scale(0);
+        }
+
+        .card:hover::before {
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        .card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+        }
+
+        .card h3 {
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+            color: var(--accent-color);
+        }
+
+        /* Portfolio Grid */
+        .portfolio-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-top: 3rem;
+        }
+
+        .portfolio-item {
+            aspect-ratio: 16/9;
+            background: var(--gradient);
+            border-radius: 20px;
+            position: relative;
+            overflow: hidden;
+            cursor: pointer;
+            transform: scale(0.9);
+            opacity: 0;
+            transition: all 0.3s ease;
+        }
+
+        .portfolio-item:hover {
+            transform: scale(1.05);
+        }
+
+        .portfolio-item::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            transition: opacity 0.3s ease;
+        }
+
+        .portfolio-item:hover::before {
+            opacity: 0.3;
+        }
+
+        .portfolio-content {
+            position: absolute;
+            bottom: 2rem;
+            left: 2rem;
+            right: 2rem;
+            z-index: 2;
+        }
+
+        .portfolio-content h3 {
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+            color: white;
+        }
+
+        .portfolio-content p {
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        /* Skills */
+        .skills-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+            margin-top: 3rem;
+        }
+
+        .skill-item {
+            text-align: center;
+            padding: 2rem;
+            background: var(--secondary-bg);
+            border-radius: 20px;
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            transform: translateY(50px);
+            opacity: 0;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .skill-item:hover {
+            transform: translateY(-10px);
+        }
+
+        .skill-icon {
+            width: 60px;
+            height: 60px;
+            margin: 0 auto 1rem;
+            background: var(--gradient);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+
+            0%,
+            100% {
+                transform: translateY(0px);
+            }
+
+            50% {
+                transform: translateY(-10px);
+            }
+        }
+
+        /* Experience Section */
+        .experience-timeline {
+            position: relative;
+            padding: 2rem 0;
+        }
+
+        .experience-timeline::before {
+            content: '';
+            position: absolute;
+            left: 50%;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: var(--gradient);
+            transform: translateX(-50%);
+        }
+
+        .experience-item {
+            position: relative;
+            margin-bottom: 3rem;
+            opacity: 0;
+            transform: translateX(-100px);
+        }
+
+        .experience-item:nth-child(even) {
+            transform: translateX(100px);
+        }
+
+        .experience-content {
+            background: var(--secondary-bg);
+            border-radius: 20px;
+            padding: 2rem;
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            width: 45%;
+            position: relative;
+        }
+
+        .experience-item:nth-child(even) .experience-content {
+            margin-left: auto;
+        }
+
+        .experience-date {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            background: var(--gradient);
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .experience-item:nth-child(odd) .experience-date {
+            right: -120px;
+        }
+
+        .experience-item:nth-child(even) .experience-date {
+            left: -120px;
+        }
+
+        /* Services Section */
+        .services-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-top: 3rem;
+        }
+
+        .service-item {
+            background: var(--secondary-bg);
+            border-radius: 20px;
+            padding: 2rem;
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            text-align: center;
+            transform: scale(0.9);
+            opacity: 0;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .service-item::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+            transition: left 0.5s;
+        }
+
+        .service-item:hover::before {
+            left: 100%;
+        }
+
+        .service-item:hover {
+            transform: scale(1.05);
+        }
+
+        .service-icon {
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 1rem;
+            background: var(--gradient);
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.05);
+            }
+        }
+
+        /* Testimonials */
+        .testimonials-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 2rem;
+            margin-top: 3rem;
+        }
+
+        .testimonial-item {
+            background: var(--secondary-bg);
+            border-radius: 20px;
+            padding: 2rem;
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            transform: rotateY(90deg);
+            opacity: 0;
+            transition: all 0.5s ease;
+            position: relative;
+        }
+
+        .testimonial-item.reveal {
+            transform: rotateY(0deg);
+            opacity: 1;
+        }
+
+        .testimonial-content {
+            font-style: italic;
+            margin-bottom: 1rem;
+            color: var(--text-secondary);
+        }
+
+        .testimonial-author {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .author-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: var(--gradient);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+        }
+
+        /* Blog Section */
+        .blog-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-top: 3rem;
+        }
+
+        .blog-item {
+            background: var(--secondary-bg);
+            border-radius: 20px;
+            overflow: hidden;
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            transform: translateY(50px);
+            opacity: 0;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .blog-item:hover {
+            transform: translateY(-10px);
+        }
+
+        .blog-image {
+            height: 200px;
+            background: var(--gradient);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .blog-image::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.3);
+            transition: opacity 0.3s ease;
+        }
+
+        .blog-item:hover .blog-image::before {
+            opacity: 0.1;
+        }
+
+        .blog-content {
+            padding: 1.5rem;
+        }
+
+        .blog-date {
+            color: var(--accent-color);
+            font-size: 0.9rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .blog-title {
+            font-size: 1.3rem;
+            margin-bottom: 1rem;
+            color: var(--text-primary);
+        }
+
+        .blog-excerpt {
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+
+        /* Footer with Contact Form */
+        footer {
+            padding: 3rem 2rem;
+            text-align: center;
+            background: var(--secondary-bg);
+            backdrop-filter: blur(20px);
+            border-top: 1px solid var(--glass-border);
+        }
+
+        .social-links {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        .social-links a {
+            color: var(--text-primary);
+            font-size: 1.5rem;
+            transition: all 0.3s ease;
+            padding: 1rem;
+            border-radius: 50%;
+            background: var(--glass-bg);
+            backdrop-filter: blur(10px);
+        }
+
+        .social-links a:hover {
+            transform: scale(1.2) rotate(10deg);
+            background: var(--accent-color);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .section-content {
+                grid-template-columns: 1fr;
+                gap: 3rem;
+                text-align: center;
+            }
+
+            .portfolio-grid,
+            .skills-grid,
+            .services-grid,
+            .testimonials-grid,
+            .blog-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .experience-timeline::before {
+                left: 20px;
+            }
+
+            .experience-content {
+                width: calc(100% - 40px);
+                margin-left: 40px !important;
+            }
+
+            .experience-date {
+                left: -80px !important;
+                right: auto !important;
+            }
+
+            .loading-text {
+                font-size: 2rem;
+            }
+
+            .countdown {
+                font-size: 4rem;
+            }
+
+            .welcome-text {
+                font-size: 2rem;
+            }
+
+            .world-selection {
+                flex-direction: column;
+                gap: 1rem;
+            }
+        }
+
+        /* New Animations */
+        @keyframes letterFloat {
+
+            0%,
+            100% {
+                transform: translateY(0) rotate(0deg);
+            }
+
+            50% {
+                transform: translateY(-10px) rotate(3deg);
+            }
+        }
+
+        .floating-letters {
+            display: flex;
+            justify-content: center;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .floating-letter {
+            font-size: 3rem;
+            animation: letterFloat 4s ease-in-out infinite;
+            background: linear-gradient(45deg, #ff6b6b, #4ecdc4, #45b7d1, #96ceb4);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            display: inline-block;
+        }
+
+        /* Photo Animation */
+        .animated-photo {
+            width: 250px;
+            height: 250px;
+            border-radius: 50%;
+            background: var(--gradient);
+            margin: 2rem auto;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            animation: photoFloat 6s ease-in-out infinite;
+        }
+
+        @keyframes photoFloat {
+
+            0%,
+            100% {
+                transform: translateY(0) rotate(0deg);
+            }
+
+            25% {
+                transform: translateY(-10px) rotate(2deg);
+            }
+
+            50% {
+                transform: translateY(0) rotate(0deg);
+            }
+
+            75% {
+                transform: translateY(-10px) rotate(-2deg);
+            }
+        }
+
+        /* Advanced Portfolio Section */
+        .portfolio-3d {
+            perspective: 1000px;
+            margin-top: 3rem;
+        }
+
+        .portfolio-cube {
+            width: 200px;
+            height: 200px;
+            position: relative;
+            margin: 0 auto;
+            transform-style: preserve-3d;
+            transform: rotateX(-20deg) rotateY(-20deg);
+            animation: rotateCube 20s infinite linear;
+        }
+
+        .cube-face {
+            position: absolute;
+            width: 200px;
+            height: 200px;
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            backdrop-filter: blur(10px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: var(--accent-color);
+        }
+
+        .cube-face:nth-child(1) {
+            transform: translateZ(100px);
+        }
+
+        .cube-face:nth-child(2) {
+            transform: rotateY(180deg) translateZ(100px);
+        }
+
+        .cube-face:nth-child(3) {
+            transform: rotateY(90deg) translateZ(100px);
+        }
+
+        .cube-face:nth-child(4) {
+            transform: rotateY(-90deg) translateZ(100px);
+        }
+
+        .cube-face:nth-child(5) {
+            transform: rotateX(90deg) translateZ(100px);
+        }
+
+        .cube-face:nth-child(6) {
+            transform: rotateX(-90deg) translateZ(100px);
+        }
+
+        @keyframes rotateCube {
+            0% {
+                transform: rotateX(-20deg) rotateY(0deg);
+            }
+
+            100% {
+                transform: rotateX(-20deg) rotateY(360deg);
+            }
+        }
+
+        /* New Features */
+        .profile-photo {
+            width: 250px;
+            height: 250px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid var(--accent-color);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            animation: photoFloat 6s ease-in-out infinite;
+        }
+
+        .contact-form {
+            max-width: 600px;
+            margin: 2rem auto 0;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+        }
+
+        .contact-form .full-width {
+            grid-column: 1 / -1;
+        }
+
+        .contact-form input,
+        .contact-form textarea {
+            width: 100%;
+            padding: 1rem;
+            background: var(--glass-bg);
+            border: 1px solid var(--glass-border);
+            border-radius: 15px;
+            color: var(--text-primary);
+            font-family: inherit;
+            font-size: 1rem;
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+        }
+
+        .contact-form input:focus,
+        .contact-form textarea:focus {
+            outline: none;
+            border-color: var(--accent-color);
+            box-shadow: 0 0 15px rgba(78, 205, 196, 0.3);
+        }
+
+        .contact-form textarea {
+            min-height: 150px;
+            resize: vertical;
+        }
+
+        .contact-form button {
+            grid-column: 1 / -1;
+            justify-self: center;
+            padding: 1rem 2rem;
+            background: var(--accent-color);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1.1rem;
+        }
+
+        .contact-form button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 20px rgba(78, 205, 196, 0.5);
+        }
+
+        .hackathon-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 2rem;
+            margin-top: 3rem;
+        }
+
+        .hackathon-item {
+            background: var(--secondary-bg);
+            border-radius: 20px;
+            overflow: hidden;
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .hackathon-item:hover {
+            transform: translateY(-10px);
+        }
+
+        .hackathon-image {
+            height: 200px;
+            background: var(--gradient);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hackathon-content {
+            padding: 1.5rem;
+        }
+
+        .hackathon-title {
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+            color: var(--text-primary);
+        }
+
+        .hackathon-info {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 1rem;
+            font-size: 0.9rem;
+            color: var(--accent-color);
+        }
+
+        .hackathon-description {
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+
+        .project-details {
+            margin-top: 2rem;
+            padding: 2rem;
+            background: var(--secondary-bg);
+            border-radius: 20px;
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+        }
+
+        .project-features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-top: 1.5rem;
+        }
+
+        .feature-item {
+            background: var(--glass-bg);
+            padding: 1rem;
+            border-radius: 15px;
+            border: 1px solid var(--glass-border);
+        }
+
+        .feature-icon {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+            color: var(--accent-color);
+        }
+
+        .tech-stack {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-top: 1rem;
+        }
+
+        .tech-item {
+            background: var(--accent-color);
+            color: white;
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+        }
+
+        .achievement-badge {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: #ff6b6b;
+            color: white;
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            z-index: 2;
+        }
+
+        .project-image {
+            width: 100%;
+            border-radius: 15px;
+            margin: 1.5rem 0;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .project-links {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+
+        .project-link {
+            display: inline-block;
+            padding: 0.5rem 1.5rem;
+            background: var(--accent-color);
+            color: white;
+            border-radius: 50px;
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+
+        .project-link:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(78, 205, 196, 0.4);
+        }
+
+        .project-link.secondary {
+            background: var(--glass-bg);
+            color: var(--text-primary);
+        }
+
+        /* Explore Work Profile Picture */
+        .explore-work-profile {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 3rem;
+        }
+
+        /* Skip Animations Button */
+        .skip-animations {
+            position: fixed;
+            bottom: 2rem;
+            left: 2rem;
+            background: var(--glass-bg);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--glass-border);
+            border-radius: 30px;
+            padding: 0.5rem 1.5rem;
+            font-size: 0.9rem;
+            cursor: pointer;
+            z-index: 900;
+            transition: all 0.3s ease;
+        }
+
+        .skip-animations:hover {
+            background: var(--accent-color);
+            color: white;
+        }
+
+        /* Language Selector */
+        .language-selector {
+            position: fixed;
+            top: 2rem;
+            left: 2rem;
+            background: var(--glass-bg);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--glass-border);
+            border-radius: 30px;
+            padding: 0.5rem 1rem;
+            z-index: 900;
+        }
+
+        .language-selector select {
+            background: transparent;
+            border: none;
+            color: var(--text-primary);
+            outline: none;
+        }
+
+        /* Voice Indicator */
+        .voice-indicator {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 30px;
+            height: 30px;
+            background: #ff6b6b;
+            border-radius: 50%;
+            opacity: 0;
+            transition: all 0.3s ease;
+            z-index: 10001;
+            pointer-events: none;
+        }
+
+        .voice-indicator.active {
+            opacity: 1;
+            transform: translate(-50%, -50%) scale(1.5);
+        }
+
+        /* Volume Animation */
+        .volume-animation {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            animation: pulseVolume 1.5s infinite;
+            pointer-events: none;
+            z-index: 10000;
+        }
+
+        @keyframes pulseVolume {
+            0% {
+                transform: translate(-50%, -50%) scale(0.8);
+                opacity: 0.7;
+            }
+
+            100% {
+                transform: translate(-50%, -50%) scale(1.5);
+                opacity: 0;
+            }
+        }
+
+        .glowing-buttons {
+            display: flex;
+            gap: 2rem;
+            margin-top: 2rem;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .glowing-button {
+            padding: 1.2rem 2.5rem;
+            border: none;
+            border-radius: 50px;
+            color: white;
+            font-size: 1.2rem;
+            font-weight: 600;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+            text-decoration: none;
+            display: inline-block;
+            min-width: 220px;
+            text-align: center;
+            transition: all 0.3s ease;
+            animation: glowPulse 2s infinite;
+        }
+
+        .glowing-button:hover {
+            transform: translateY(-5px) scale(1.05);
+        }
+
+        .glowing-button.ai {
+            background: var(--aiml-color);
+            box-shadow: 0 0 15px rgba(78, 205, 196, 0.5);
+        }
+
+        .glowing-button.uiux {
+            background: var(--uiux-color);
+            box-shadow: 0 0 15px rgba(255, 107, 107, 0.5);
+        }
+
+        @keyframes glowPulse {
+            0% {
+                box-shadow: 0 0 15px rgba(78, 205, 196, 0.5);
+            }
+
+            50% {
+                box-shadow: 0 0 30px rgba(78, 205, 196, 0.8);
+            }
+
+            100% {
+                box-shadow: 0 0 15px rgba(78, 205, 196, 0.5);
+            }
+        }
+
+        @keyframes glowPulseUI {
+            0% {
+                box-shadow: 0 0 15px rgba(255, 107, 107, 0.5);
+            }
+
+            50% {
+                box-shadow: 0 0 30px rgba(255, 107, 107, 0.8);
+            }
+
+            100% {
+                box-shadow: 0 0 15px rgba(255, 107, 107, 0.5);
+            }
+        }
+
+        .glowing-button.uiux {
+            animation: glowPulseUI 2s infinite;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Loading Screen with Enhanced Voice Features -->
+    <div class="loading-screen" id="loadingScreen">
+        <div class="voice-indicator" id="voiceIndicator"></div>
+        <div class="volume-animation" id="volumeAnimation"></div>
+        <div class="loading-text">AI/ML Developer</div>
+        <div class="countdown" id="countdown">5</div>
+        <div class="welcome-text" id="welcomeText">Welcome to Pratik's Portfolio</div>
+        <div class="world-selection" id="worldSelection">
+            <a href="uiux.html" style="text-decoration: none;" class="world-button uiux">UI/UX World</a>
+            <button class="world-button aiml">AI/ML World</button>
+            <a href="chatbot.html" style="text-decoration: none;" class="world-button chatbot">Chatbot World</a>
+        </div>
+    </div>
+
+    <!-- Back to Intro Button -->
+    <div class="back-to-intro" id="backToIntro">
+        <i class="fas fa-arrow-left"></i> Back to Intro
+    </div>
+
+    <!-- Theme Toggle -->
+    <div class="theme-toggle" id="themeToggle">
+        <span id="themeIcon">🌙</span>
+    </div>
+
+    <!-- Skip Animations Button -->
+    <div class="skip-animations" id="skipAnimations">Skip Animations</div>
+
+    <!-- Language Selector -->
+    <div class="language-selector" id="languageSelector">
+        <select id="languageSelect">
+            <option value="en">English</option>
+            <option value="es">Español</option>
+            <option value="fr">Français</option>
+        </select>
+    </div>
+
+    <div class="cursor"></div>
+
+    <!-- Three.js Canvas -->
+    <canvas id="three-canvas"></canvas>
+
+    <nav>
+        <ul>
+            <li><a href="#home">Home</a></li>
+            <li><a href="#about">About</a></li>
+            <li><a href="#portfolio">Portfolio</a></li>
+            <li><a href="#skills">Skills</a></li>
+            <li><a href="#experience">Experience</a></li>
+            <li><a href="#services">Services</a></li>
+            <li><a href="#testimonials">Testimonials</a></li>
+            <li><a href="#contact">Contact</a></li>
+        </ul>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero" id="home">
+        <div class="hero-content">
+            <div class="floating-letters">
+                <span class="floating-letter" style="animation-delay: 0s">P</span>
+                <span class="floating-letter" style="animation-delay: 0.1s">R</span>
+                <span class="floating-letter" style="animation-delay: 0.2s">A</span>
+                <span class="floating-letter" style="animation-delay: 0.3s">T</span>
+                <span class="floating-letter" style="animation-delay: 0.4s">I</span>
+                <span class="floating-letter" style="animation-delay: 0.5s">K</span>
+            </div>
+            <h1>Pratik Mohanty</h1>
+            <p>AI/ML Developer & Tech Innovator</p>
+            <a href="#portfolio" class="cta-button">Explore My Work</a>
+            <div class="glowing-buttons">
+                <a href="/chatbot.html" class="glowing-button ai">Explore My AI/ML Projects</a>
+                <a href="/uiux.html" class="glowing-button uiux">Discover My UI/UX World</a>
+            </div>
+        </div>
+    </section>
+
+    <section class="section" id="about">
+        <div class="container">
+            <div class="section-content">
+                <div>
+                    <h2>About Me</h2>
+                    <p>I'm Pratik Mohanty, a passionate AI/ML developer with expertise in creating intelligent systems
+                        and innovative solutions. My journey in technology spans across machine learning, deep learning,
+                        and cutting-edge AI applications.</p>
+                    <p>I believe in the power of artificial intelligence to transform industries and improve lives. My
+                        approach combines technical expertise with creative problem-solving to deliver impactful
+                        solutions.</p>
+                </div>
+                <div class="card">
+                    <div style="text-align: center; margin-bottom: 1.5rem;">
+                        <img src="images/image_pratik_01.jpg" alt="Pratik Mohanty" class="profile-photo"
+                            style="width: 180px; height: 180px;">
+                    </div>
+                    <h3>My Mission</h3>
+                    <p>To bridge the gap between complex AI technologies and real-world applications, making artificial
+                        intelligence accessible and beneficial for everyone.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="section" id="portfolio">
+        <div class="container">
+            <div class="explore-work-profile">
+                <img src="images/image_pratik_01.jpg" alt="Pratik Mohanty" class="profile-photo"
+                    style="width: 150px; height: 150px;">
+            </div>
+            <div class="section-content reverse">
+                <div class="card">
+                    <h3>Featured Projects</h3>
+                    <p>A showcase of my latest AI/ML projects and innovations across various domains and industries.</p>
+                </div>
+                <div>
+                    <h2>Portfolio</h2>
+                    <p>Explore my collection of AI-powered solutions and machine learning applications.</p>
+                </div>
+            </div>
+            <div class="portfolio-grid">
+                <div class="portfolio-item"
+                    style="background: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)), url('https://images.unsplash.com/photo-1677442135722-5f8ea49cec8a?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1632&q=80'); background-size: cover;">
+                    <div class="portfolio-content">
+                        <h3>AI Chatbot Platform</h3>
+                        <p>Intelligent conversational AI system</p>
+                    </div>
+                </div>
+                <div class="portfolio-item"
+                    style="background: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)), url('https://images.unsplash.com/photo-1620712943543-bcc4688e7485?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1565&q=80'); background-size: cover;">
+                    <div class="portfolio-content">
+                        <h3>Computer Vision App</h3>
+                        <p>Advanced image recognition system</p>
+                    </div>
+                </div>
+                <div class="portfolio-item"
+                    style="background: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)), url('https://images.unsplash.com/photo-1551288049-bebda4e38f71?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1470&q=80'); background-size: cover;">
+                    <div class="portfolio-content">
+                        <h3>Predictive Analytics</h3>
+                        <p>Machine learning prediction models</p>
+                    </div>
+                </div>
+                <div class="portfolio-item"
+                    style="background: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)), url('https://images.unsplash.com/photo-1542751371-adc38448a05e?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1470&q=80'); background-size: cover;">
+                    <div class="portfolio-content">
+                        <h3>NLP Processing Tool</h3>
+                        <p>Natural language understanding system</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Project Details -->
+            <div class="project-details">
+                <h3>AI Chatbot Platform - Project Details</h3>
+                <p>An advanced conversational AI platform that understands context, remembers conversation history, and
+                    provides human-like responses. The system uses state-of-the-art NLP models combined with custom
+                    knowledge graphs for industry-specific domains.</p>
+
+                <img src="https://images.unsplash.com/photo-1677442135722-5f8ea49cec8a?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1632&q=80"
+                    alt="AI Chatbot Platform" class="project-image">
+
+                <div class="project-features">
+                    <div class="feature-item">
+                        <div class="feature-icon">🤖</div>
+                        <h4>Contextual Understanding</h4>
+                        <p>Maintains conversation context over multiple interactions</p>
+                    </div>
+                    <div class="feature-item">
+                        <div class="feature-icon">🧠</div>
+                        <h4>Multi-domain Knowledge</h4>
+                        <p>Specialized knowledge in healthcare, finance, and e-commerce</p>
+                    </div>
+                    <div class="feature-item">
+                        <div class="feature-icon">💬</div>
+                        <h4>Sentiment Analysis</h4>
+                        <p>Detects user emotions and adapts responses accordingly</p>
+                    </div>
+                    <div class="feature-item">
+                        <div class="feature-icon">📊</div>
+                        <h4>Analytics Dashboard</h4>
+                        <p>Real-time conversation analytics and insights</p>
+                    </div>
+                </div>
+
+                <h4>Technology Stack</h4>
+                <div class="tech-stack">
+                    <span class="tech-item">Python</span>
+                    <span class="tech-item">TensorFlow</span>
+                    <span class="tech-item">BERT</span>
+                    <span class="tech-item">React</span>
+                    <span class="tech-item">Node.js</span>
+                    <span class="tech-item">MongoDB</span>
+                    <span class="tech-item">Docker</span>
+                </div>
+
+                <div class="project-links">
+                    <a href="#" class="project-link">Live Demo</a>
+                    <a href="#" class="project-link secondary">GitHub Repository</a>
+                </div>
+            </div>
+
+            <div class="project-details" style="margin-top: 3rem;">
+                <h3>Computer Vision App - Project Details</h3>
+                <p>A real-time computer vision application that detects objects, recognizes faces, and analyzes scenes
+                    with high accuracy. The system is optimized for mobile devices and can process video streams at
+                    30fps with minimal latency.</p>
+
+                <img src="https://images.unsplash.com/photo-1620712943543-bcc4688e7485?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1565&q=80"
+                    alt="Computer Vision App" class="project-image">
+
+                <div class="project-features">
+                    <div class="feature-item">
+                        <div class="feature-icon">👁️</div>
+                        <h4>Real-time Processing</h4>
+                        <p>30fps processing on mobile devices</p>
+                    </div>
+                    <div class="feature-item">
+                        <div class="feature-icon">🔍</div>
+                        <h4>Object Detection</h4>
+                        <p>90% accuracy on COCO dataset</p>
+                    </div>
+                    <div class="feature-item">
+                        <div class="feature-icon">👤</div>
+                        <h4>Facial Recognition</h4>
+                        <p>Identity verification with 99.3% accuracy</p>
+                    </div>
+                    <div class="feature-item">
+                        <div class="feature-icon">🌐</div>
+                        <h4>Cross-platform</h4>
+                        <p>iOS, Android, and web compatibility</p>
+                    </div>
+                </div>
+
+                <h4>Technology Stack</h4>
+                <div class="tech-stack">
+                    <span class="tech-item">Python</span>
+                    <span class="tech-item">PyTorch</span>
+                    <span class="tech-item">OpenCV</span>
+                    <span class="tech-item">TensorFlow Lite</span>
+                    <span class="tech-item">React Native</span>
+                    <span class="tech-item">Flask</span>
+                </div>
+
+                <div class="project-links">
+                    <a href="#" class="project-link">App Store</a>
+                    <a href="#" class="project-link">Play Store</a>
+                    <a href="#" class="project-link secondary">Case Study</a>
+                </div>
+            </div>
+
+            <div class="portfolio-3d">
+                <h3 style="text-align: center; margin: 2rem 0;">3D Portfolio Showcase</h3>
+                <div class="portfolio-cube">
+                    <div class="cube-face">AI Projects</div>
+                    <div class="cube-face">ML Models</div>
+                    <div class="cube-face">NLP Tools</div>
+                    <div class="cube-face">CV Systems</div>
+                    <div class="cube-face">Data Science</div>
+                    <div class="cube-face">Research</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Skills Section -->
+    <section class="section" id="skills">
+        <div class="container">
+            <div class="section-content">
+                <div>
+                    <h2>Skills</h2>
+                    <p>I specialize in a comprehensive range of AI/ML technologies and frameworks, constantly learning
+                        and adapting to emerging trends.</p>
+                </div>
+                <div class="card">
+                    <h3>Technical Expertise</h3>
+                    <p>From machine learning algorithms to deep learning architectures, I handle every aspect of AI
+                        development with precision and innovation.</p>
+                </div>
+            </div>
+            <div class="skills-grid">
+                <div class="skill-item">
+                    <div class="skill-icon">🤖</div>
+                    <h3>Machine Learning</h3>
+                    <p>Advanced ML algorithms and model development</p>
+                </div>
+                <div class="skill-item">
+                    <div class="skill-icon">🧠</div>
+                    <h3>Deep Learning</h3>
+                    <p>Neural networks and deep learning architectures</p>
+                </div>
+                <div class="skill-item">
+                    <div class="skill-icon">👁️</div>
+                    <h3>Computer Vision</h3>
+                    <p>Image processing and visual recognition</p>
+                </div>
+                <div class="skill-item">
+                    <div class="skill-icon">💬</div>
+                    <h3>NLP</h3>
+                    <p>Natural language processing and understanding</p>
+                </div>
+                <div class="skill-item">
+                    <div class="skill-icon">📊</div>
+                    <h3>Data Science</h3>
+                    <p>Statistical analysis and data visualization</p>
+                </div>
+                <div class="skill-item">
+                    <div class="skill-icon">🐍</div>
+                    <h3>Python</h3>
+                    <p>Advanced Python programming and libraries</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Experience Section -->
+    <section class="section" id="experience">
+        <div class="container">
+            <h2 style="text-align: center; margin-bottom: 3rem;">Experience</h2>
+
+            <div class="experience-timeline">
+                <!-- Team Lead at Techsonix Solutions -->
+                <div class="experience-item">
+                    <div class="experience-content">
+                        <h3>Team Lead (AI/ML Department)</h3>
+                        <h4>Techsonix Solutions</h4>
+                        <p>Led a small AI development team for 1 month, managing end-to-end model deployment pipelines,
+                            optimizing workflows,
+                            and mentoring junior developers in data preprocessing and ML model tuning.</p>
+                    </div>
+                    <div class="experience-date">Sept 2025 - Oct 2025</div>
+                </div>
+
+                <!-- Hackathons Experience -->
+                <div class="experience-item">
+                    <div class="experience-content">
+                        <h3>Hackathon Participant (7 Events)</h3>
+                        <h4>National & International Level Hackathons</h4>
+                        <p>Actively participated in <strong>7 major hackathons</strong>, showcasing creativity,
+                            teamwork, and problem-solving skills
+                            in AI, web, and cloud-based projects. Developed innovative solutions under time constraints,
+                            focusing on real-world impact.</p>
+                        <ul style="margin-top: 10px; padding-left: 1.5rem;">
+                            <li>🏆 <strong>Microsoft Hackathon — Delhi/Noida:</strong> Built an AI-powered productivity
+                                solution in collaboration with cross-functional teams.</li>
+                            <li>💡 Participated in 6 other hackathons hosted by leading universities and tech
+                                organizations, achieving top positions in multiple events.</li>
+                        </ul>
+                    </div>
+                    <div class="experience-date">2022 - 2025</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="section" id="services">
+        <div class="container">
+            <div class="section-content">
+                <div>
+                    <h2>Services</h2>
+                    <p>I offer comprehensive AI/ML services to help businesses leverage the power of artificial
+                        intelligence and transform their operations.</p>
+                </div>
+                <div class="card">
+                    <h3>AI Solutions</h3>
+                    <p>Custom AI solutions tailored to your specific business needs and requirements.</p>
+                </div>
+            </div>
+            <div class="services-grid">
+                <div class="service-item">
+                    <div class="service-icon">🎯</div>
+                    <h3>AI Consulting</h3>
+                    <p>Strategic guidance on AI implementation and digital transformation initiatives.</p>
+                </div>
+                <div class="service-item">
+                    <div class="service-icon">⚡</div>
+                    <h3>ML Model Development</h3>
+                    <p>Custom machine learning models for prediction, classification, and optimization.</p>
+                </div>
+                <div class="service-item">
+                    <div class="service-icon">🔬</div>
+                    <h3>Data Analysis</h3>
+                    <p>Advanced data analytics and insights to drive business decisions.</p>
+                </div>
+                <div class="service-item">
+                    <div class="service-icon">🚀</div>
+                    <h3>AI Integration</h3>
+                    <p>Seamless integration of AI solutions into existing business processes.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="section" id="testimonials">
+        <div class="container">
+            <h2 style="text-align: center; margin-bottom: 3rem;">Testimonials</h2>
+            <div class="testimonials-grid">
+                <div class="testimonial-item">
+                    <div class="testimonial-content">
+                        "Pratik's expertise in AI/ML is exceptional. He delivered a cutting-edge solution that
+                        transformed our business operations."
+                    </div>
+                    <div class="testimonial-author">
+                        <div class="author-avatar">JD</div>
+                        <div>
+                            <div style="font-weight: 600;">Ayesh Chinmaya</div>
+                            <div style="color: var(--text-secondary); font-size: 0.9rem;">Professor of Soa,Iter</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="testimonial-item">
+                    <div class="testimonial-content">
+                        "Working with Pratik was a game-changer. His deep learning models improved our efficiency by
+                        60%."
+                    </div>
+                    <div class="testimonial-author">
+                        <div class="author-avatar">AKB</div>
+                        <div>
+                            <div style="font-weight: 600;">Ajaya Kumar Biswal</div>
+                            <div style="color: var(--text-secondary); font-size: 0.9rem;">CTO, InnovateLabs</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="testimonial-item">
+                    <div class="testimonial-content">
+                        "Pratik's AI solutions are innovative and practical. He truly understands how to apply AI to
+                        real-world problems."
+                    </div>
+                    <div class="testimonial-author">
+                        <div class="author-avatar">BND</div>
+                        <div>
+                            <div style="font-weight: 600;">Biranchi Narayan Das</div>
+                            <div style="color: var(--text-secondary); font-size: 0.9rem;">Director, AI Research</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer with Contact Form -->
+    <footer id="contact">
+        <div class="container">
+            <h2>Let's Build the Future Together</h2>
+            <p>Ready to transform your business with AI? Let's discuss how we can create innovative solutions together.
+            </p>
+
+            <!-- Contact Form -->
+            <form id="contactForm" class="contact-form">
+                <div>
+                    <input type="text" name="name" placeholder="Your Name" required>
+                </div>
+                <div>
+                    <input type="email" name="email" placeholder="Your Email" required>
+                </div>
+                <div class="full-width">
+                    <input type="text" name="subject" placeholder="Subject" required>
+                </div>
+                <div class="full-width">
+                    <textarea name="message" placeholder="Your Message" required></textarea>
+                </div>
+                <button type="submit">Send Message</button>
+            </form>
+
+            <!-- Social Links -->
+            <div class="social-links">
+                <a href="#"><i class="fab fa-linkedin"></i></a>
+                <a href="#"><i class="fab fa-github"></i></a>
+                <a href="#"><i class="fab fa-twitter"></i></a>
+                <a href="#"><i class="fab fa-instagram"></i></a>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Enhanced Loading Screen with Voice Features
+        const loadingScreen = document.getElementById('loadingScreen');
+        const countdown = document.getElementById('countdown');
+        const welcomeText = document.getElementById('welcomeText');
+        const worldSelection = document.getElementById('worldSelection');
+        const voiceIndicator = document.getElementById('voiceIndicator');
+        const volumeAnimation = document.getElementById('volumeAnimation');
+        const backToIntro = document.getElementById('backToIntro');
+        const skipAnimationsBtn = document.getElementById('skipAnimations');
+        const languageSelect = document.getElementById('languageSelect');
+
+        let count = 5;
+        let countdownInterval;
+        let speechSupported = false;
+        let speechQueue = [];
+        let isSpeaking = false;
+        let speechVolume = 0.7; // Default volume level
+
+        // Check if speech synthesis is supported
+        function checkSpeechSupport() {
+            speechSupported = 'speechSynthesis' in window;
+            if (!speechSupported) {
+                console.warn('Speech synthesis not supported in this browser');
+            }
+            return speechSupported;
+        }
+
+        // Text-to-speech function with reliability improvements
+        function speak(text, lang = 'en', onEnd = null) {
+            if (!speechSupported) return;
+
+            // Add to queue if already speaking
+            if (isSpeaking) {
+                speechQueue.push({ text, lang, onEnd });
+                return;
+            }
+
+            try {
+                // Cancel any ongoing speech
+                window.speechSynthesis.cancel();
+
+                // Show voice indicator
+                voiceIndicator.classList.add('active');
+                volumeAnimation.style.display = 'block';
+
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.lang = lang;
+                utterance.rate = 1.0;
+                utterance.pitch = 1.0;
+                utterance.volume = speechVolume;
+                isSpeaking = true;
+
+                utterance.onend = () => {
+                    voiceIndicator.classList.remove('active');
+                    volumeAnimation.style.display = 'none';
+                    isSpeaking = false;
+
+                    // Process next in queue
+                    if (speechQueue.length > 0) {
+                        const next = speechQueue.shift();
+                        speak(next.text, next.lang, next.onEnd);
+                    }
+
+                    if (onEnd) onEnd();
+                };
+
+                utterance.onerror = (event) => {
+                    console.error('Speech synthesis error:', event);
+                    voiceIndicator.classList.remove('active');
+                    volumeAnimation.style.display = 'none';
+                    isSpeaking = false;
+
+                    // Process next in queue
+                    if (speechQueue.length > 0) {
+                        const next = speechQueue.shift();
+                        speak(next.text, next.lang, next.onEnd);
+                    }
+
+                    if (onEnd) onEnd();
+                };
+
+                window.speechSynthesis.speak(utterance);
+            } catch (error) {
+                console.error('Error in speech synthesis:', error);
+                isSpeaking = false;
+                if (onEnd) onEnd();
+            }
+        }
+
+        // Adjust speech volume
+        function setSpeechVolume(volume) {
+            speechVolume = Math.min(1, Math.max(0, volume));
+        }
+
+        // Start countdown with voice
+        function startCountdown() {
+            // Speak the first number immediately
+            if (speechSupported) {
+                speak(count.toString(), languageSelect.value);
+            }
+
+            countdownInterval = setInterval(() => {
+                gsap.to(countdown, {
+                    duration: 0.3,
+                    scale: 1.2,
+                    ease: 'power2.out',
+                    onComplete: () => {
+                        gsap.to(countdown, {
+                            duration: 0.3,
+                            scale: 1,
+                            ease: 'power2.out'
+                        });
+                    }
+                });
+
+                count--;
+                if (count > 0) {
+                    setTimeout(() => {
+                        countdown.textContent = count;
+                        // Speak the number
+                        if (speechSupported) {
+                            speak(count.toString(), languageSelect.value);
+                        }
+                    }, 500);
+                } else {
+                    clearInterval(countdownInterval);
+                    countdown.textContent = "0";
+
+                    // Final animation
+                    gsap.to(countdown, {
+                        duration: 0.5,
+                        opacity: 0,
+                        scale: 0.5,
+                        onComplete: () => {
+                            // Show welcome text
+                            gsap.to(welcomeText, {
+                                duration: 1,
+                                opacity: 1,
+                                y: 0,
+                                ease: 'power3.out',
+                                onComplete: () => {
+                                    // Typewriter effect for welcome text
+                                    const text = "Welcome to Pratik's Portfolio";
+                                    welcomeText.textContent = "";
+                                    let charIndex = 0;
+
+                                    const typeWriter = setInterval(() => {
+                                        if (charIndex < text.length) {
+                                            welcomeText.textContent += text.charAt(charIndex);
+                                            charIndex++;
+                                        } else {
+                                            clearInterval(typeWriter);
+                                            // Show world selection buttons
+                                            gsap.to(worldSelection, {
+                                                duration: 1,
+                                                opacity: 1,
+                                                y: 0,
+                                                ease: 'power3.out'
+                                            });
+
+                                            // Speak welcome message
+                                            if (speechSupported) {
+                                                speak(text, languageSelect.value);
+                                            }
+                                        }
+                                    }, 100);
+                                }
+                            });
+                        }
+                    });
+                }
+            }, 1000);
+        }
+
+        // Show back to intro button
+        function showBackToIntro() {
+            gsap.to(backToIntro, {
+                duration: 0.5,
+                opacity: 1,
+                display: 'flex',
+                ease: 'power3.out'
+            });
+        }
+
+        // Hide loading screen and show main content
+        function hideLoadingScreen() {
+            gsap.to(loadingScreen, {
+                duration: 1,
+                opacity: 0,
+                onComplete: () => {
+                    loadingScreen.style.display = 'none';
+                    startMainAnimations();
+                    showBackToIntro();
+                }
+            });
+        }
+
+        // Check speech support on page load
+        document.addEventListener('DOMContentLoaded', () => {
+            checkSpeechSupport();
+        });
+
+        // Show loading text
+        gsap.to('.loading-text', {
+            duration: 1,
+            opacity: 1,
+            delay: 0.5,
+            onComplete: startCountdown
+        });
+        gsap.to(countdown, {
+            duration: 1,
+            opacity: 1,
+            scale: 1,
+            delay: 1
+        });
+
+        // World Selection Buttons
+        document.querySelector('.world-button.uiux').addEventListener('click', () => {
+            if (speechSupported) {
+                speak("Entering UI/UX Design World");
+            }
+            setTimeout(() => {
+                window.location.href = "uiux.html";
+            }, 1000);
+        });
+
+        document.querySelector('.world-button.aiml').addEventListener('click', () => {
+            if (speechSupported) {
+                speak("Entering AI/ML Development World", null, hideLoadingScreen);
+            } else {
+                hideLoadingScreen();
+            }
+        });
+
+        document.querySelector('.world-button.chatbot').addEventListener('click', () => {
+            if (speechSupported) {
+                speak("Entering Chatbot World");
+            }
+            setTimeout(() => {
+                window.location.href = "chatbot.html";
+            }, 1000);
+        });
+
+        // Theme Toggle
+        const themeToggle = document.getElementById('themeToggle');
+        const themeIcon = document.getElementById('themeIcon');
+        let isDark = true;
+
+        themeToggle.addEventListener('click', () => {
+            isDark = !isDark;
+            document.body.setAttribute('data-theme', isDark ? 'dark' : 'light');
+            themeIcon.textContent = isDark ? '🌙' : '☀️';
+
+            // Update Three.js scene colors
+            updateThreeJSColors();
+        });
+
+        // Back to intro button
+        backToIntro.addEventListener('click', () => {
+            // Show loading screen again
+            loadingScreen.style.display = 'flex';
+
+            // Reset animation states
+            gsap.set([loadingScreen, countdown, welcomeText, worldSelection], {
+                opacity: 0,
+                y: 30,
+                scale: 0.5
+            });
+
+            // Reset countdown
+            count = 5;
+            countdown.textContent = count;
+
+            // Hide back button
+            backToIntro.style.display = 'none';
+
+            // Restart animations
+            gsap.to('.loading-text', {
+                duration: 1,
+                opacity: 1,
+                delay: 0.5
+            });
+
+            gsap.to(countdown, {
+                duration: 1,
+                opacity: 1,
+                scale: 1,
+                delay: 1,
+                onComplete: startCountdown
+            });
+        });
+
+        // Skip animations button
+        skipAnimationsBtn.addEventListener('click', () => {
+            // Hide loading screen
+            loadingScreen.style.display = 'none';
+
+            // Start main animations without delays
+            startMainAnimations(true);
+            showBackToIntro();
+        });
+
+        // Custom Cursor
+        const cursor = document.querySelector('.cursor');
+        const interactiveElements = document.querySelectorAll('a, button, .portfolio-item, .skill-item, .card, .service-item, .testimonial-item, .blog-item');
+
+        document.addEventListener('mousemove', (e) => {
+            cursor.style.left = e.clientX + 'px';
+            cursor.style.top = e.clientY + 'px';
+        });
+
+        interactiveElements.forEach(el => {
+            el.addEventListener('mouseenter', () => cursor.classList.add('expand'));
+            el.addEventListener('mouseleave', () => cursor.classList.remove('expand'));
+        });
+
+        // Three.js Scene
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+        const renderer = new THREE.WebGLRenderer({ 
+            canvas: document.getElementById('three-canvas'), 
+            alpha: true,
+            antialias: true 
+        });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+
+        // Create particles
+        const particles = [];
+        const particleCount = 150;
+
+        for (let i = 0; i < particleCount; i++) {
+            const geometry = new THREE.SphereGeometry(0.02, 8, 8);
+            const material = new THREE.MeshBasicMaterial({
+                color: new THREE.Color().setHSL(Math.random(), 0.7, 0.5),
+                transparent: true,
+                opacity: 0.6
+            });
+            const particle = new THREE.Mesh(geometry, material);
+
+            particle.position.set(
+                (Math.random() - 0.5) * 30,
+                (Math.random() - 0.5) * 30,
+                (Math.random() - 0.5) * 30
+            );
+
+            particle.userData = {
+                originalPosition: particle.position.clone(),
+                speed: Math.random() * 0.02 + 0.005
+            };
+
+            particles.push(particle);
+            scene.add(particle);
+        }
+
+        camera.position.z = 10;
+
+        function updateThreeJSColors() {
+            const newColor = isDark ? 0x4ecdc4 : 0x2196f3;
+            particles.forEach(particle => {
+                particle.material.color.setHex(newColor);
+            });
+        }
+
+        // Enhanced animation loop
+        function animate() {
+            requestAnimationFrame(animate);
+
+            particles.forEach((particle, index) => {
+                // Floating animation
+                particle.rotation.x += 0.005;
+                particle.rotation.y += 0.005;
+
+                // Wave motion
+                const time = Date.now() * 0.001;
+                particle.position.y = particle.userData.originalPosition.y + Math.sin(time + index * 0.1) * 0.5;
+                particle.position.x = particle.userData.originalPosition.x + Math.cos(time + index * 0.1) * 0.3;
+
+                // Pulsing effect
+                const scale = 1 + Math.sin(time * 2 + index) * 0.3;
+                particle.scale.set(scale, scale, scale);
+            });
+
+            renderer.render(scene, camera);
+        }
+
+        // GSAP Animations
+        function startMainAnimations(skipDelay = false) {
+            gsap.registerPlugin(ScrollTrigger);
+
+            // Hero animation
+            const heroTl = gsap.timeline();
+            heroTl.to('.hero-content', {
+                duration: skipDelay ? 0.5 : 1.5,
+                opacity: 1,
+                y: 0,
+                ease: 'power3.out',
+                delay: skipDelay ? 0 : 0.5
+            })
+                .to('.hero p', {
+                    duration: skipDelay ? 0.3 : 1,
+                    filter: 'blur(0px)',
+                    ease: 'power3.out'
+                }, skipDelay ? 0 : '-=0.5')
+                .to('nav', {
+                    duration: skipDelay ? 0.3 : 1,
+                    opacity: 1,
+                    y: 0,
+                    ease: 'power3.out'
+                }, skipDelay ? 0 : '-=0.5');
+
+            // Section animations with advanced effects
+            const sections = document.querySelectorAll('.section-content');
+            sections.forEach((section, index) => {
+                gsap.to(section, {
+                    scrollTrigger: {
+                        trigger: section,
+                        start: 'top 80%',
+                        end: 'bottom 20%',
+                        toggleActions: 'play none none reverse'
+                    },
+                    duration: skipDelay ? 0.5 : 1.5,
+                    opacity: 1,
+                    x: 0,
+                    ease: 'power3.out',
+                    delay: skipDelay ? 0 : index * 0.15
+                });
+            });
+
+            // Enhanced card animations
+            const cards = document.querySelectorAll('.card');
+            cards.forEach((card, index) => {
+                gsap.to(card, {
+                    scrollTrigger: {
+                        trigger: card,
+                        start: 'top 80%',
+                        end: 'bottom 20%',
+                        toggleActions: 'play none none reverse'
+                    },
+                    duration: skipDelay ? 0.5 : 1.2,
+                    opacity: 1,
+                    y: 0,
+                    ease: 'power3.out',
+                    delay: skipDelay ? 0 : index * 0.15
+                });
+            });
+
+            // Portfolio items with stagger animation
+            const portfolioItems = document.querySelectorAll('.portfolio-item');
+            gsap.to(portfolioItems, {
+                scrollTrigger: {
+                    trigger: '.portfolio-grid',
+                    start: 'top 80%',
+                    end: 'bottom 20%',
+                    toggleActions: 'play none none reverse'
+                },
+                duration: skipDelay ? 0.3 : 1,
+                opacity: 1,
+                scale: 1,
+                ease: 'power3.out',
+                stagger: skipDelay ? 0 : 0.2
+            });
+
+            // Skills animation with floating effect
+            const skillItems = document.querySelectorAll('.skill-item');
+            gsap.to(skillItems, {
+                scrollTrigger: {
+                    trigger: '.skills-grid',
+                    start: 'top 80%',
+                    end: 'bottom 20%',
+                    toggleActions: 'play none none reverse'
+                },
+                duration: skipDelay ? 0.3 : 1,
+                opacity: 1,
+                y: 0,
+                ease: 'power3.out',
+                stagger: skipDelay ? 0 : 0.1
+            });
+
+            // Experience timeline animation
+            const experienceItems = document.querySelectorAll('.experience-item');
+            experienceItems.forEach((item, index) => {
+                gsap.to(item, {
+                    scrollTrigger: {
+                        trigger: item,
+                        start: 'top 80%',
+                        end: 'bottom 20%',
+                        toggleActions: 'play none none reverse'
+                    },
+                    duration: skipDelay ? 0.5 : 1.5,
+                    opacity: 1,
+                    x: 0,
+                    ease: 'power3.out',
+                    delay: skipDelay ? 0 : index * 0.2
+                });
+            });
+
+            // Services animation
+            const serviceItems = document.querySelectorAll('.service-item');
+            gsap.to(serviceItems, {
+                scrollTrigger: {
+                    trigger: '.services-grid',
+                    start: 'top 80%',
+                    end: 'bottom 20%',
+                    toggleActions: 'play none none reverse'
+                },
+                duration: skipDelay ? 0.3 : 1,
+                opacity: 1,
+                scale: 1,
+                ease: 'power3.out',
+                stagger: skipDelay ? 0 : 0.15
+            });
+
+            // Testimonials 3D animation
+            const testimonialItems = document.querySelectorAll('.testimonial-item');
+            testimonialItems.forEach((item, index) => {
+                gsap.to(item, {
+                    scrollTrigger: {
+                        trigger: item,
+                        start: 'top 80%',
+                        end: 'bottom 20%',
+                        toggleActions: 'play none none reverse'
+                    },
+                    duration: skipDelay ? 0.5 : 1.5,
+                    opacity: 1,
+                    rotationY: 0,
+                    ease: 'power3.out',
+                    delay: skipDelay ? 0 : index * 0.3
+                });
+            });
+
+            // Smooth scrolling
+            document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+                anchor.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    document.querySelector(this.getAttribute('href')).scrollIntoView({
+                        behavior: 'smooth'
+                    });
+                });
+            });
+
+            // Parallax effect on mouse movement
+            document.addEventListener('mousemove', (e) => {
+                const mouseX = (e.clientX / window.innerWidth) - 0.5;
+                const mouseY = (e.clientY / window.innerHeight) - 0.5;
+
+                // Move particles based on mouse
+                particles.forEach((particle, index) => {
+                    const speed = (index % 3 + 1) * 0.02;
+                    const targetX = particle.userData.originalPosition.x + mouseX * speed * 2;
+                    const targetY = particle.userData.originalPosition.y + mouseY * speed * 2;
+
+                    particle.position.x += (targetX - particle.position.x) * 0.1;
+                    particle.position.y += (targetY - particle.position.y) * 0.1;
+                });
+
+                // Parallax effect on cards
+                const cards = document.querySelectorAll('.card, .portfolio-item, .skill-item');
+                cards.forEach((card, index) => {
+                    const speed = (index % 3 + 1) * 0.5;
+                    const x = mouseX * speed;
+                    const y = mouseY * speed;
+                    card.style.transform = `translate(${x}px, ${y}px)`;
+                });
+            });
+
+            // Start Three.js animation
+            animate();
+        }
+
+        // Resize handler
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+
+        // Contact form submission
+        const form = document.getElementById('contactForm');
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const data = {
+                name: form.name.value,
+                email: form.email.value,
+                subject: form.subject.value,
+                message: form.message.value,
+            };
+
+            try {
+                const res = await fetch('/api/contact', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(data)
+                });
+
+                const result = await res.json();
+                alert(result.message || result.error);
+                if (res.ok) form.reset();
+            } catch (error) {
+                console.error('Error submitting form:', error);
+                alert('Error submitting form. Please try again later.');
+            }
+        });
+    </script>
+</body>
+
+</html>

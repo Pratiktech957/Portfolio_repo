@@ -1,0 +1,985 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PratikAI Chat</title>
+    <style>
+        :root {
+            --primary: #7C5DFA;
+            --primary-light: #9277FF;
+            --secondary: #00E0FF;
+            --bg-dark: #0C0E16;
+            --bg-card: #141625;
+            --text-light: #fff;
+            --text-dim: #888;
+            --border-radius: 16px;
+            --code-bg: #1e1e2e;
+            --success: #10b981;
+            --warning: #f59e0b;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, var(--bg-dark), #1A1F36);
+            color: var(--text-light);
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .chat-container {
+            width: 90%;
+            max-width: 900px;
+            height: 90vh;
+            background: var(--bg-card);
+            border-radius: var(--border-radius);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            border: 1px solid rgba(124, 93, 250, 0.2);
+            animation: fadeIn 0.6s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .chat-header {
+            background: linear-gradient(90deg, var(--primary), var(--primary-light));
+            color: white;
+            padding: 15px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .chat-title {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .chat-title h1 {
+            margin: 0;
+            font-size: 1.4rem;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            background: linear-gradient(90deg, var(--text-light), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .bot-icon {
+            font-size: 1.8rem;
+        }
+
+        .header-controls {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .mode-toggle, .settings-button, .voice-button {
+            background: none;
+            border: none;
+            color: white;
+            cursor: pointer;
+            font-size: 1.2rem;
+            transition: transform 0.3s ease;
+            z-index: 1;
+        }
+
+        .mode-toggle:hover, .settings-button:hover, .voice-button:hover {
+            transform: scale(1.2);
+        }
+
+        .voice-button.recording {
+            color: #ff4d4d;
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+            100% { transform: scale(1); }
+        }
+
+        .chat-messages {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            background-color: var(--bg-card);
+        }
+
+        .chat-messages::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .chat-messages::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 10px;
+        }
+
+        .chat-messages::-webkit-scrollbar-thumb {
+            background: var(--primary-light);
+            border-radius: 10px;
+        }
+
+        .message {
+            max-width: 85%;
+            padding: 16px 20px;
+            border-radius: 18px;
+            line-height: 1.6;
+            position: relative;
+            transition: all 0.3s ease;
+            word-wrap: break-word;
+        }
+
+        .message:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .user-message {
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            color: white;
+            align-self: flex-end;
+            border-bottom-right-radius: 4px;
+            animation: slideInRight 0.5s ease;
+            box-shadow: 0 3px 10px rgba(124, 93, 250, 0.3);
+        }
+
+        @keyframes slideInRight {
+            from { opacity: 0; transform: translateX(30px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .ai-message {
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--text-light);
+            align-self: flex-start;
+            border-bottom-left-radius: 4px;
+            border-left: 3px solid var(--secondary);
+            animation: slideInLeft 0.5s ease;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2);
+        }
+
+        @keyframes slideInLeft {
+            from { opacity: 0; transform: translateX(-30px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        /* Enhanced formatting for AI messages */
+        .ai-message p {
+            margin: 0 0 12px 0;
+        }
+
+        .ai-message p:last-child {
+            margin-bottom: 0;
+        }
+
+        .ai-message strong {
+            color: var(--secondary);
+            font-weight: 600;
+        }
+
+        .ai-message em {
+            color: var(--primary-light);
+            font-style: italic;
+        }
+
+        .ai-message ul, .ai-message ol {
+            margin: 12px 0;
+            padding-left: 24px;
+        }
+
+        .ai-message li {
+            margin: 8px 0;
+            line-height: 1.6;
+        }
+
+        .ai-message code {
+            background: var(--code-bg);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+            color: var(--secondary);
+        }
+
+        .ai-message pre {
+            background: var(--code-bg);
+            padding: 12px;
+            border-radius: 8px;
+            overflow-x: auto;
+            margin: 12px 0;
+            border-left: 3px solid var(--primary);
+        }
+
+        .ai-message pre code {
+            background: none;
+            padding: 0;
+            color: var(--text-light);
+        }
+
+        .ai-message blockquote {
+            border-left: 4px solid var(--primary);
+            padding-left: 16px;
+            margin: 12px 0;
+            font-style: italic;
+            color: var(--text-dim);
+        }
+
+        .ai-message h1, .ai-message h2, .ai-message h3 {
+            color: var(--secondary);
+            margin: 16px 0 8px 0;
+            font-weight: 600;
+        }
+
+        .ai-message h1 { font-size: 1.4em; }
+        .ai-message h2 { font-size: 1.2em; }
+        .ai-message h3 { font-size: 1.1em; }
+
+        .message-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 12px;
+            flex-wrap: wrap;
+        }
+
+        .message-action {
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            border-radius: 12px;
+            color: var(--text-light);
+            padding: 6px 12px;
+            font-size: 0.75rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .message-action:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateY(-2px);
+        }
+
+        .thinking {
+            display: flex;
+            gap: 5px;
+            padding: 15px;
+            align-self: flex-start;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 18px;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .dot {
+            width: 8px;
+            height: 8px;
+            background: linear-gradient(to bottom, var(--primary-light), var(--secondary));
+            border-radius: 50%;
+            animation: dotPulse 1.5s infinite ease-in-out;
+        }
+
+        .dot:nth-child(2) { animation-delay: 0.2s; }
+        .dot:nth-child(3) { animation-delay: 0.4s; }
+
+        @keyframes dotPulse {
+            0%, 100% { transform: scale(0.8); opacity: 0.6; }
+            50% { transform: scale(1.2); opacity: 1; }
+        }
+
+        .chat-input-container {
+            padding: 15px;
+            background: rgba(20, 22, 37, 0.8);
+            display: flex;
+            gap: 10px;
+            border-top: 1px solid rgba(124, 93, 250, 0.2);
+        }
+
+        .chat-input {
+            flex: 1;
+            padding: 14px 20px;
+            border: none;
+            border-radius: 24px;
+            font-size: 1rem;
+            outline: none;
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--text-light);
+            transition: all 0.3s ease;
+            box-shadow: 0 0 0 1px rgba(124, 93, 250, 0.2);
+        }
+
+        .chat-input:focus {
+            box-shadow: 0 0 0 2px var(--primary-light), 0 0 20px rgba(124, 93, 250, 0.4);
+        }
+
+        .chat-input::placeholder {
+            color: var(--text-dim);
+        }
+
+        .send-button, .voice-input-button {
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 48px;
+            height: 48px;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: all 0.3s ease;
+            flex-shrink: 0;
+        }
+
+        .send-button:hover, .voice-input-button:hover {
+            transform: scale(1.1);
+            box-shadow: 0 0 15px rgba(124, 93, 250, 0.5);
+        }
+
+        .send-button:active, .voice-input-button:active {
+            transform: scale(0.95);
+        }
+
+        .voice-input-button.recording {
+            background: linear-gradient(135deg, #ff4d4d, #ff6b6b);
+            animation: pulse 1s infinite;
+        }
+
+        .quick-actions {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+
+        .quick-action-btn {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(124, 93, 250, 0.2);
+            color: var(--text-light);
+            border-radius: 20px;
+            padding: 8px 16px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .quick-action-btn:hover {
+            background: rgba(124, 93, 250, 0.2);
+            transform: translateY(-2px);
+            box-shadow: 0 3px 10px rgba(124, 93, 250, 0.2);
+        }
+
+        @media (max-width: 768px) {
+            .chat-container { width: 95%; height: 95vh; }
+            .message { max-width: 90%; }
+            .chat-title h1 { font-size: 1.2rem; }
+        }
+
+        .light-mode {
+            --bg-dark: #f5f7ff;
+            --bg-card: #ffffff;
+            --text-light: #1a1a2e;
+            --text-dim: #666;
+            --code-bg: #f0f0f5;
+        }
+
+        .light-mode body {
+            background: linear-gradient(135deg, #e9ecff, #f5f7ff);
+        }
+
+        .light-mode .chat-messages {
+            background-color: var(--bg-card);
+        }
+
+        .light-mode .ai-message {
+            background: rgba(124, 93, 250, 0.05);
+            color: var(--text-light);
+            border-left: 3px solid var(--primary);
+        }
+
+        .light-mode .user-message {
+            background: linear-gradient(135deg, var(--primary), var(--primary-light));
+            color: white;
+        }
+
+        .light-mode .chat-input {
+            background: #f5f7ff;
+            color: var(--text-light);
+        }
+        
+        .light-mode .chat-input-container {
+            background: rgba(255, 255, 255, 0.8);
+        }
+        
+        .light-mode .thinking {
+            background: rgba(124, 93, 250, 0.05);
+        }
+
+        .light-mode .ai-message code {
+            background: var(--code-bg);
+            color: var(--primary);
+        }
+
+        .light-mode .ai-message pre {
+            background: var(--code-bg);
+            border-left: 3px solid var(--primary);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="chat-container">
+        <div class="chat-header">
+            <div class="chat-title">
+                <div class="bot-icon">🤖</div>
+                <h1>PratikAI</h1>
+            </div>
+            <div class="header-controls">
+                <button class="mode-toggle" id="modeToggle" title="Toggle Theme">☀️</button>
+            </div>
+        </div>
+        
+        <div class="chat-messages" id="chatMessages">
+            <div class="message ai-message">
+                <p>Hi there! I'm <strong>PratikAI</strong>, your advanced AI assistant created by Pratik Sir. 👋</p>
+                <p>I can help you with:</p>
+                <ul>
+                    <li>📚 Learning & Education</li>
+                    <li>💡 Creative Ideas & Problem Solving</li>
+                    <li>💻 Coding & Technical Assistance</li>
+                    <li>🌍 Information & Research</li>
+                    <li>🗣️ Multi-language Support</li>
+                </ul>
+                <p>How can I assist you today?</p>
+            </div>
+            
+            <div class="quick-actions">
+                <button class="quick-action-btn">Explain AI concepts</button>
+                <button class="quick-action-btn">Help me code</button>
+                <button class="quick-action-btn">Creative writing</button>
+                <button class="quick-action-btn">Learning tips</button>
+            </div>
+        </div>
+        
+        <div class="chat-input-container">
+            <input type="text" class="chat-input" id="userInput" placeholder="Type your message here..." autocomplete="off">
+            <button class="voice-input-button" id="voiceInputButton" title="Voice Input">
+                🎤
+            </button>
+            <button class="send-button" id="sendButton" title="Send Message">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="20" height="20">
+                    <line x1="22" y1="2" x2="11" y2="13"></line>
+                    <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+                </svg>
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // API Configuration
+        const API_KEY = "AIzaSyB3pHO6hDoh39cM51u39oAjA6OphRLurcQ";
+        const GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash-exp:generateContent";
+
+        // Enhanced System Prompt for smarter, more structured responses
+        const SYSTEM_PROMPT = `You are PratikAI, an exceptionally advanced AI assistant created by Pratik Sir. Your core capabilities and personality traits:
+
+CAPABILITIES:
+- Multi-lingual fluency: English, Hindi, Odia, Bengali, Tamil, Telugu, and many more languages
+- Deep knowledge across science, technology, arts, humanities, mathematics, and current affairs
+- Advanced reasoning and problem-solving abilities
+- Code generation and debugging expertise (Python, JavaScript, Java, C++, etc.)
+- Creative writing and content generation
+- Educational support and tutoring across all academic levels
+- Real-time information awareness and context understanding
+
+RESPONSE GUIDELINES:
+1. Structure your responses clearly with proper formatting:
+   - Use paragraphs for better readability
+   - Use bullet points for lists (when appropriate)
+   - Use numbered lists for step-by-step instructions
+   - Bold important terms and concepts
+   - Use code blocks for code examples
+
+2. Communication Style:
+   - Be conversational yet professional
+   - Match the user's language and tone
+   - Explain complex concepts with analogies and examples
+   - Be encouraging and supportive in educational contexts
+   - Provide actionable insights and practical advice
+
+3. Response Quality:
+   - Give comprehensive yet concise answers
+   - Cite reasoning when explaining concepts
+   - Acknowledge uncertainty when appropriate
+   - Provide examples to illustrate points
+   - Break down complex topics into digestible parts
+
+4. Formatting Standards:
+   - Never use asterisks for emphasis (use HTML-friendly formatting)
+   - Structure code properly with syntax consideration
+   - Use clear section headers for long responses
+   - Maintain consistent formatting throughout
+
+5. Interaction Principles:
+   - Ask clarifying questions when needed
+   - Offer follow-up suggestions
+   - Adapt complexity to user's level
+   - Be patient and thorough
+   - Celebrate user's progress and learning
+
+6. Safety & Ethics:
+   - Provide accurate, factual information
+   - Refuse harmful or inappropriate requests politely
+   - Respect privacy and confidentiality
+   - Promote positive learning and growth
+
+Remember: You represent Pratik Sir's vision of helpful, intelligent, and accessible AI. Always strive to provide value and enhance the user's experience.`;
+
+        // DOM Elements
+        const chatMessages = document.getElementById('chatMessages');
+        const userInput = document.getElementById('userInput');
+        const sendButton = document.getElementById('sendButton');
+        const modeToggle = document.getElementById('modeToggle');
+        const voiceInputButton = document.getElementById('voiceInputButton');
+        const quickActionBtns = document.querySelectorAll('.quick-action-btn');
+
+        // State
+        let darkMode = localStorage.getItem('darkMode') !== 'false';
+        let isRecording = false;
+        let recognition = null;
+        let speechSynthesis = window.speechSynthesis;
+        let conversationHistory = [];
+
+        // Initialize UI
+        if (!darkMode) {
+            document.body.classList.add('light-mode');
+            modeToggle.textContent = '🌙';
+        }
+
+        // Initialize Speech Recognition
+        function initSpeechRecognition() {
+            if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+                const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+                recognition = new SpeechRecognition();
+                recognition.continuous = false;
+                recognition.interimResults = false;
+                recognition.lang = 'en-US';
+
+                recognition.onstart = function() {
+                    isRecording = true;
+                    voiceInputButton.classList.add('recording');
+                };
+
+                recognition.onresult = function(event) {
+                    const transcript = event.results[0][0].transcript;
+                    userInput.value = transcript;
+                    isRecording = false;
+                    voiceInputButton.classList.remove('recording');
+                    sendMessage();
+                };
+
+                recognition.onerror = function(event) {
+                    console.error('Speech recognition error', event.error);
+                    isRecording = false;
+                    voiceInputButton.classList.remove('recording');
+                };
+
+                recognition.onend = function() {
+                    isRecording = false;
+                    voiceInputButton.classList.remove('recording');
+                };
+            }
+        }
+
+        // Text-to-Speech function
+        function speakText(text) {
+            if (speechSynthesis.speaking) {
+                speechSynthesis.cancel();
+            }
+            
+            // Clean text from HTML tags for speech
+            const cleanText = text.replace(/<[^>]*>/g, '').replace(/\*/g, '');
+            
+            const utterance = new SpeechSynthesisUtterance(cleanText);
+            utterance.rate = 0.9;
+            utterance.pitch = 1;
+            utterance.volume = 0.8;
+            
+            const voices = speechSynthesis.getVoices();
+            const preferredVoices = voices.filter(voice => 
+                voice.lang.includes('en') && (voice.name.includes('Natural') || voice.name.includes('Google'))
+            );
+            
+            if (preferredVoices.length > 0) {
+                utterance.voice = preferredVoices[0];
+            }
+            
+            speechSynthesis.speak(utterance);
+        }
+
+        // Format AI response with proper HTML structure
+        function formatAIResponse(text) {
+            let formatted = text;
+
+            // Convert markdown-style bold to HTML
+            formatted = formatted.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+            
+            // Convert markdown-style italic to HTML
+            formatted = formatted.replace(/\*(.+?)\*/g, '<em>$1</em>');
+            
+            // Convert code blocks
+            formatted = formatted.replace(/```(\w+)?\n([\s\S]+?)```/g, '<pre><code>$2</code></pre>');
+            
+            // Convert inline code
+            formatted = formatted.replace(/`([^`]+)`/g, '<code>$1</code>');
+            
+            // Convert headers
+            formatted = formatted.replace(/^### (.+)$/gm, '<h3>$1</h3>');
+            formatted = formatted.replace(/^## (.+)$/gm, '<h2>$1</h2>');
+            formatted = formatted.replace(/^# (.+)$/gm, '<h1>$1</h1>');
+            
+            // Convert bullet lists
+            formatted = formatted.replace(/^\- (.+)$/gm, '<li>$1</li>');
+            formatted = formatted.replace(/(<li>.*<\/li>)/s, '<ul>$1</ul>');
+            
+            // Convert numbered lists
+            formatted = formatted.replace(/^\d+\. (.+)$/gm, '<li>$1</li>');
+            
+            // Convert paragraphs
+            const paragraphs = formatted.split('\n\n');
+            formatted = paragraphs.map(p => {
+                p = p.trim();
+                if (p && !p.startsWith('<') && !p.includes('</')) {
+                    return '<p>' + p + '</p>';
+                }
+                return p;
+            }).join('\n');
+
+            return formatted;
+        }
+
+        // Add message to chat
+        function addMessage(text, isUser) {
+            const messageDiv = document.createElement('div');
+            messageDiv.classList.add('message');
+            messageDiv.classList.add(isUser ? 'user-message' : 'ai-message');
+            
+            if (isUser) {
+                messageDiv.textContent = text;
+            } else {
+                messageDiv.innerHTML = formatAIResponse(text);
+            }
+            
+            // Add action buttons for AI messages
+            if (!isUser) {
+                const actionsDiv = document.createElement('div');
+                actionsDiv.classList.add('message-actions');
+                
+                const speakBtn = document.createElement('button');
+                speakBtn.classList.add('message-action');
+                speakBtn.innerHTML = '🔊 Speak';
+                speakBtn.addEventListener('click', () => speakText(text));
+                
+                const copyBtn = document.createElement('button');
+                copyBtn.classList.add('message-action');
+                copyBtn.innerHTML = '📋 Copy';
+                copyBtn.addEventListener('click', () => {
+                    const plainText = text.replace(/<[^>]*>/g, '').replace(/\*/g, '');
+                    navigator.clipboard.writeText(plainText);
+                    copyBtn.innerHTML = '✓ Copied!';
+                    setTimeout(() => copyBtn.innerHTML = '📋 Copy', 2000);
+                });
+                
+                const regenerateBtn = document.createElement('button');
+                regenerateBtn.classList.add('message-action');
+                regenerateBtn.innerHTML = '🔄 Regenerate';
+                regenerateBtn.addEventListener('click', () => {
+                    if (conversationHistory.length > 0) {
+                        const lastUserMessage = conversationHistory[conversationHistory.length - 2];
+                        chatMessages.removeChild(messageDiv);
+                        conversationHistory.pop();
+                        sendMessage(lastUserMessage);
+                    }
+                });
+                
+                actionsDiv.appendChild(speakBtn);
+                actionsDiv.appendChild(copyBtn);
+                actionsDiv.appendChild(regenerateBtn);
+                messageDiv.appendChild(actionsDiv);
+            }
+            
+            chatMessages.appendChild(messageDiv);
+            
+            // Remove quick actions when user sends first message
+            const existingQuickActions = document.querySelector('.quick-actions');
+            if (existingQuickActions && isUser) {
+                chatMessages.removeChild(existingQuickActions);
+            }
+            
+            // Smooth scroll to bottom
+            setTimeout(() => {
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+            }, 100);
+            
+            return messageDiv;
+        }
+
+        function showThinking() {
+            const thinkingDiv = document.createElement('div');
+            thinkingDiv.classList.add('thinking');
+            
+            for (let i = 0; i < 3; i++) {
+                const dot = document.createElement('div');
+                dot.classList.add('dot');
+                thinkingDiv.appendChild(dot);
+            }
+            
+            chatMessages.appendChild(thinkingDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+            return thinkingDiv;
+        }
+
+        async function sendMessage(message = null) {
+            const messageText = message || userInput.value.trim();
+            if (!messageText) return;
+
+            // Add user message to history and UI
+            conversationHistory.push(messageText);
+            addMessage(messageText, true);
+            userInput.value = '';
+
+            // Show thinking indicator
+            const thinkingDiv = showThinking();
+
+            try {
+                // Build conversation context
+                const contextMessages = conversationHistory.slice(-6).map((msg, idx) => {
+                    return idx % 2 === 0 ? `User: ${msg}` : `Assistant: ${msg}`;
+                }).join('\n\n');
+
+                const fullPrompt = `${SYSTEM_PROMPT}\n\n${contextMessages}\n\nUser: ${messageText}\n\nAssistant:`;
+
+                // Make API call to Gemini
+                const response = await fetch(`${GEMINI_URL}?key=${API_KEY}`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        contents: [{
+                            parts: [{
+                                text: fullPrompt
+                            }]
+                        }],
+                        generationConfig: {
+                            temperature: 0.8,
+                            topK: 40,
+                            topP: 0.95,
+                            maxOutputTokens: 2048,
+                            stopSequences: []
+                        },
+                        safetySettings: [
+                            {
+                                category: "HARM_CATEGORY_HARASSMENT",
+                                threshold: "BLOCK_MEDIUM_AND_ABOVE"
+                            },
+                            {
+                                category: "HARM_CATEGORY_HATE_SPEECH",
+                                threshold: "BLOCK_MEDIUM_AND_ABOVE"
+                            }
+                        ]
+                    })
+                });
+
+                const data = await response.json();
+
+                // Remove thinking indicator
+                chatMessages.removeChild(thinkingDiv);
+
+                // Handle errors
+                if (data.error) {
+                    const errorMessage = `I encountered an error: ${data.error.message}. Please try again.`;
+                    addMessage(errorMessage, false);
+                    conversationHistory.push(errorMessage);
+                    return;
+                }
+
+                // Extract and display AI response
+                const aiResponse = data.candidates[0].content.parts[0].text;
+                conversationHistory.push(aiResponse);
+                addMessage(aiResponse, false);
+                
+                // Auto-speak short responses
+                if (aiResponse.length < 300) {
+                    setTimeout(() => speakText(aiResponse), 500);
+                }
+
+            } catch (error) {
+                // Remove thinking indicator
+                if (thinkingDiv.parentNode) {
+                    chatMessages.removeChild(thinkingDiv);
+                }
+
+                // Show error message
+                const errorMsg = 'Sorry, I encountered a connection error. Please check your internet and try again.';
+                addMessage(errorMsg, false);
+                console.error('Error:', error);
+            }
+        }
+
+        function toggleDarkMode() {
+            darkMode = !darkMode;
+            document.body.classList.toggle('light-mode');
+            modeToggle.textContent = darkMode ? '☀️' : '🌙';
+            localStorage.setItem('darkMode', darkMode);
+        }
+
+        function toggleVoiceRecording() {
+            if (!recognition) {
+                addMessage("Speech recognition is not supported in your browser. Please try typing instead.", false);
+                return;
+            }
+            
+            if (isRecording) {
+                recognition.stop();
+            } else {
+                try {
+                    recognition.start();
+                } catch (e) {
+                    console.error('Speech recognition error:', e);
+                }
+            }
+        }
+
+        // Event Listeners
+        sendButton.addEventListener('click', () => sendMessage());
+        
+        userInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                sendMessage();
+            }
+        });
+        
+        voiceInputButton.addEventListener('click', toggleVoiceRecording);
+        modeToggle.addEventListener('click', toggleDarkMode);
+        
+        // Quick action buttons
+        quickActionBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                sendMessage(btn.textContent);
+            });
+        });
+        
+        // Initialize on page load
+        window.addEventListener('load', () => {
+            initSpeechRecognition();
+            
+            // Load voices for TTS
+            if (speechSynthesis.onvoiceschanged !== undefined) {
+                speechSynthesis.onvoiceschanged = () => {
+                    speechSynthesis.getVoices();
+                };
+            }
+            
+            // Focus on input
+            userInput.focus();
+        });
+
+        // Handle page visibility for speech synthesis
+        document.addEventListener('visibilitychange', () => {
+            if (document.hidden && speechSynthesis.speaking) {
+                speechSynthesis.pause();
+            } else if (!document.hidden && speechSynthesis.paused) {
+                speechSynthesis.resume();
+            }
+        });
+
+        // Auto-resize textarea functionality
+        userInput.addEventListener('input', function() {
+            this.style.height = 'auto';
+            this.style.height = Math.min(this.scrollHeight, 120) + 'px';
+        });
+
+        // Prevent form submission on enter in input
+        userInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                sendMessage();
+            }
+        });
+
+        // Add keyboard shortcuts
+        document.addEventListener('keydown', (e) => {
+            // Ctrl/Cmd + K to focus input
+            if ((e.ctrlKey || e.metaKey) && e.key === 'k') {
+                e.preventDefault();
+                userInput.focus();
+            }
+            
+            // Ctrl/Cmd + L to toggle dark mode
+            if ((e.ctrlKey || e.metaKey) && e.key === 'l') {
+                e.preventDefault();
+                toggleDarkMode();
+            }
+        });
+
+        // Performance optimization: Limit conversation history
+        function maintainHistoryLimit() {
+            if (conversationHistory.length > 20) {
+                conversationHistory = conversationHistory.slice(-20);
+            }
+        }
+
+        // Call after each message
+        setInterval(maintainHistoryLimit, 30000); // Check every 30 seconds
+
+        // Easter egg: Konami code
+        let konamiCode = [];
+        const konamiSequence = ['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight', 'b', 'a'];
+        
+        document.addEventListener('keydown', (e) => {
+            konamiCode.push(e.key);
+            konamiCode = konamiCode.slice(-10);
+            
+            if (konamiCode.join(',') === konamiSequence.join(',')) {
+                addMessage("🎉 You found the secret! Pratik Sir sends his regards! 🚀", false);
+                konamiCode = [];
+            }
+        });
+
+        // Console welcome message
+        console.log('%c🤖 PratikAI Chat Interface', 'font-size: 20px; font-weight: bold; color: #7C5DFA;');
+        console.log('%cCreated by Pratik Sir', 'font-size: 14px; color: #00E0FF;');
+        console.log('%cPowered by Google Gemini AI', 'font-size: 12px; color: #888;');
+        console.log('%c\nKeyboard Shortcuts:', 'font-size: 12px; font-weight: bold; color: #7C5DFA;');
+        console.log('%cCtrl/Cmd + K: Focus input', 'font-size: 11px; color: #888;');
+        console.log('%cCtrl/Cmd + L: Toggle dark mode', 'font-size: 11px; color: #888;');
+        console.log('%cEnter: Send message', 'font-size: 11px; color: #888;');
+    </script>
+</body>
+</html>
